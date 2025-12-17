@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+.git
+.env*.local
+*.md
+Dockerfile
+.dockerignore
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.agent
+C:\Users\User\.gemini
