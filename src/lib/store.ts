@@ -19,15 +19,27 @@ export interface Todo {
     createdAt: string;
 }
 
+export interface LinkItem {
+    id: string;
+    title: string;
+    description: string;
+    url: string;
+    createdAt: string;
+}
+
 interface AppState {
     notes: Note[];
     todos: Todo[];
+    links: LinkItem[];
     addNote: (note: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => void;
     updateNote: (id: string, updates: Partial<Note>) => void;
     deleteNote: (id: string) => void;
     addTodo: (text: string, isCritical?: boolean, deadline?: string) => void;
     toggleTodo: (id: string) => void;
     deleteTodo: (id: string) => void;
+    addLink: (link: Omit<LinkItem, 'id' | 'createdAt'>) => void;
+    deleteLink: (id: string) => void;
+    updateLink: (id: string, updates: Partial<LinkItem>) => void;
 }
 
 export const useStore = create<AppState>()(
@@ -35,6 +47,7 @@ export const useStore = create<AppState>()(
         (set) => ({
             notes: [],
             todos: [],
+            links: [],
             addNote: (note) =>
                 set((state) => ({
                     notes: [
@@ -80,6 +93,27 @@ export const useStore = create<AppState>()(
             deleteTodo: (id) =>
                 set((state) => ({
                     todos: state.todos.filter((t) => t.id !== id),
+                })),
+            addLink: (link) =>
+                set((state) => ({
+                    links: [
+                        {
+                            id: uuidv4(),
+                            createdAt: new Date().toISOString(),
+                            ...link,
+                        },
+                        ...state.links,
+                    ],
+                })),
+            deleteLink: (id) =>
+                set((state) => ({
+                    links: state.links.filter((l) => l.id !== id),
+                })),
+            updateLink: (id, updates) =>
+                set((state) => ({
+                    links: state.links.map((l) =>
+                        l.id === id ? { ...l, ...updates } : l
+                    ),
                 })),
         }),
         {

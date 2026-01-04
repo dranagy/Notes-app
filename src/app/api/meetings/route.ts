@@ -29,7 +29,7 @@ async function refreshAccessToken(refreshToken: string) {
     }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
     const cookieStore = await cookies();
     let accessToken = cookieStore.get("zoho_access_token")?.value;
     const refreshToken = cookieStore.get("zoho_refresh_token")?.value;
@@ -54,12 +54,11 @@ export async function GET() {
     }
 
     try {
-        // Get user's calendars first to find the primary one
-        // Note: This is a simplification. In a real app, you might let the user choose.
-        // For now, we'll try to fetch events from the primary calendar.
+        const { searchParams } = new URL(request.url);
+        const startParam = searchParams.get("start");
+        const endParam = searchParams.get("end");
 
-        // According to docs, we need a calendar UID. 
-        // Let's first fetch the list of calendars.
+        // Get user's calendars first to find the primary one
         const calendarsRes = await fetch("https://calendar.zoho.com/api/v1/calendars", {
             headers: {
                 Authorization: `Bearer ${accessToken}`,
@@ -72,22 +71,31 @@ export async function GET() {
             return NextResponse.json({ events: [] });
         }
 
-        const primaryCalendar = calendarsData.calendars[0]; // Just take the first one
+        const primaryCalendar = calendarsData.calendars[0];
         const calendarUid = primaryCalendar.uid;
 
-        // Calculate range for "Today"
-        const now = new Date();
-        const startOfDay = new Date(now.setHours(0, 0, 0, 0));
-        const endOfDay = new Date(now.setHours(23, 59, 59, 999));
+        // Calculate range
+        let startRaw: string;
+        let endRaw: string;
 
-        // Format: yyyyMMdd"T"HHmmss"Z"
         const formatDate = (date: Date) => {
             return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
         };
 
+        if (startParam && endParam) {
+            startRaw = formatDate(new Date(startParam));
+            endRaw = formatDate(new Date(endParam));
+        } else {
+            const now = new Date();
+            const startOfDay = new Date(now.setHours(0, 0, 0, 0));
+            const endOfDay = new Date(now.setHours(23, 59, 59, 999));
+            startRaw = formatDate(startOfDay);
+            endRaw = formatDate(endOfDay);
+        }
+
         const range = JSON.stringify({
-            start: formatDate(startOfDay),
-            end: formatDate(endOfDay)
+            start: startRaw,
+            end: endRaw
         });
 
         const eventsRes = await fetch(

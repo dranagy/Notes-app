@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, NotebookPen, CheckSquare, Settings } from "lucide-react";
+import { LayoutDashboard, NotebookPen, CheckSquare, Settings, Link2 } from "lucide-react";
 
 const navItems = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Notes", href: "/notes", icon: NotebookPen },
     { name: "To-Dos", href: "/todos", icon: CheckSquare },
+    { name: "Links", href: "/links", icon: Link2 },
     { name: "Settings", href: "/settings", icon: Settings },
 ];
 
